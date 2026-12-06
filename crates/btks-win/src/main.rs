@@ -1,3 +1,5 @@
+mod classic;
+
 const BLUETOOTH_KEYS_PATH: &str = "SYSTEM\\CurrentControlSet\\Services\\BTHPORT\\Parameters\\Keys";
 
 fn main() -> windows_registry::Result<()> {

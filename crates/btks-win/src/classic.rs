@@ -2,7 +2,7 @@ mod error;
 mod link_key;
 mod mac;
 
-use crate::classic::error::ClassicDeviceError;
+pub use crate::classic::error::ClassicDeviceError;
 use crate::classic::link_key::LinkKey;
 use crate::classic::mac::Mac;
 

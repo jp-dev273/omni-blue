@@ -1,3 +1,5 @@
+use crate::classic::{ClassicDevice, ClassicDeviceError};
+
 mod classic;
 
 const BLUETOOTH_KEYS_PATH: &str = "SYSTEM\\CurrentControlSet\\Services\\BTHPORT\\Parameters\\Keys";
@@ -33,19 +35,13 @@ fn main() -> windows_registry::Result<()> {
 
         match bluetooth_adapter_key.values() {
             Ok(adapter_values) => {
-                for adapter_value in adapter_values {
-                    let value_name = adapter_value.0;
-
-                    if detect_classic_devices(&value_name) {
-                        println!("Classic device name: {}", value_name);
-                        let classic_device_values = adapter_value.1.as_ref();
-                        let classic_device_value_hex: String = classic_device_values
-                            .iter().map(|byte| format!("{:02X}", byte)).collect();
-                        println!("Classic device value: {}", classic_device_value_hex);
-                    } else {
-                        println!("Extra record name: {}", value_name);
-                        println!("Extra record value: {:?}", adapter_value.1);
-                    }
+                for (value_name, value_data) in adapter_values {
+                    match ClassicDevice::parse(&value_name, &value_data) {
+                        Ok(device) => println!("Classic Device found: {device:?}"),
+                        Err(ClassicDeviceError::InvalidMacAddressLength(length)) => println!("Extra record found as it does not match expected length. Title: {value_name}; Length found: {length}"),
+                        Err(ClassicDeviceError::InvalidHexCharacterOnMacAddress(c)) => println!("Extra record found as it contains invalid hex characters. Title: {value_name}; Invalid Character: {c}"),
+                        Err(ClassicDeviceError::InvalidLinkKeyLength(length)) => eprintln!("LinkKey does not match expected length. MAC: {value_name}; found LinkKey length: {length}"),
+                    };
                 };
             },
             Err(error) => eprintln!("Could not open Bluetooth Adapter values {}: {}", bluetooth_adapter_path, error)
@@ -85,16 +81,4 @@ fn main() -> windows_registry::Result<()> {
     }
 
     Ok(())
-}
-
-fn detect_classic_devices(value: &String) -> bool {
-    let trimmed = if value.starts_with("0x") { &value[2..] } else { &value[..] };
-    const EXACT_KEY_NAME_LENGTH: u8 = 12;
-    if trimmed.len() != EXACT_KEY_NAME_LENGTH as usize {
-        return false;
-    };
-    if !trimmed.chars().all(|char| char.is_ascii_hexdigit()) {
-        return false;
-    };
-    return true;
 }

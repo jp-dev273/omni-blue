@@ -1,4 +1,4 @@
-use crate::classic::error::ClassicDeviceError;
+use crate::common::error::MacError;
 
 const MAC_ADDRESS_ON_BYTES: usize = 6;
 const MAC_ADDRESS_HEXADECIMAL_LENGTH: usize = MAC_ADDRESS_ON_BYTES * 2;
@@ -6,19 +6,19 @@ const MAC_ADDRESS_HEXADECIMAL_LENGTH: usize = MAC_ADDRESS_ON_BYTES * 2;
 pub struct Mac([u8; MAC_ADDRESS_ON_BYTES]);
 
 impl Mac {
-    pub fn new(mac_address: &str) -> Result<Mac, ClassicDeviceError> {
+    pub fn new(mac_address: &str) -> Result<Mac, MacError> {
         let mac_address_without_prefix = mac_address.strip_prefix("0x").unwrap_or(mac_address);
 
         for c in mac_address_without_prefix.chars() {
             if !c.is_ascii_hexdigit() {
-                return Err(ClassicDeviceError::InvalidHexCharacterOnMacAddress(c));
+                return Err(MacError::InvalidHexCharacterOnMacAddress(c));
             }
         }
 
         let mac_address_length = mac_address_without_prefix.len();
 
         if mac_address_length != MAC_ADDRESS_HEXADECIMAL_LENGTH {
-            return Err(ClassicDeviceError::InvalidMacAddressLength(
+            return Err(MacError::InvalidMacAddressLength(
                 mac_address_length,
             ));
         }
@@ -56,7 +56,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClassicDeviceError::InvalidMacAddressLength(
+            Err(MacError::InvalidMacAddressLength(
                 SHORT_MAC_ADDRESS_LENGTH
             ))
         )
@@ -71,7 +71,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClassicDeviceError::InvalidMacAddressLength(
+            Err(MacError::InvalidMacAddressLength(
                 LONG_MAC_ADDRESS_LENGTH
             ))
         )
@@ -86,7 +86,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClassicDeviceError::InvalidHexCharacterOnMacAddress(
+            Err(MacError::InvalidHexCharacterOnMacAddress(
                 NON_HEXADECIMAL_CHARACTER
             ))
         )
@@ -123,7 +123,7 @@ mod tests {
 
         let result = Mac::new(SHORT_MAC_ADDRESS_WITH_HEXADECIMAL_PREFIX);
 
-        assert_eq!(result, Err(ClassicDeviceError::InvalidMacAddressLength(10)));
+        assert_eq!(result, Err(MacError::InvalidMacAddressLength(10)));
     }
 
     #[test]
@@ -134,7 +134,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClassicDeviceError::InvalidHexCharacterOnMacAddress('é'))
+            Err(MacError::InvalidHexCharacterOnMacAddress('é'))
         );
     }
 }

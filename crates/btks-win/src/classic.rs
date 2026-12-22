@@ -1,10 +1,9 @@
 mod error;
 mod link_key;
-mod mac;
 
 pub use crate::classic::error::ClassicDeviceError;
 use crate::classic::link_key::LinkKey;
-use crate::classic::mac::Mac;
+use crate::common::mac::Mac;
 
 #[derive(Debug, PartialEq)]
 pub struct ClassicDevice {
@@ -25,6 +24,7 @@ impl ClassicDevice {
 
 #[cfg(test)]
 mod tests {
+    use crate::common::error::MacError;
     use super::*;
 
     const VALID_MAC_ADDRESS: &str = "b0f00c5ef77c";
@@ -59,7 +59,7 @@ mod tests {
 
         let result = ClassicDevice::parse(SHORT_MAC_ADDRESS, VALID_LINK_KEY);
 
-        assert_eq!(result, Err(ClassicDeviceError::InvalidMacAddressLength(11)));
+        assert_eq!(result, Err(ClassicDeviceError::InvalidMacAddress(MacError::InvalidMacAddressLength(11))));
     }
 
     #[test]
@@ -70,7 +70,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClassicDeviceError::InvalidHexCharacterOnMacAddress('n'))
+            Err(ClassicDeviceError::InvalidMacAddress(MacError::InvalidHexCharacterOnMacAddress('n')))
         );
     }
 }

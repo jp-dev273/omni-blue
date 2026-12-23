@@ -18,9 +18,7 @@ impl Mac {
         let mac_address_length = mac_address_without_prefix.len();
 
         if mac_address_length != MAC_ADDRESS_HEXADECIMAL_LENGTH {
-            return Err(MacError::InvalidMacAddressLength(
-                mac_address_length,
-            ));
+            return Err(MacError::InvalidMacAddressLength(mac_address_length));
         }
 
         Ok(convert(mac_address_without_prefix))
@@ -56,9 +54,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(MacError::InvalidMacAddressLength(
-                SHORT_MAC_ADDRESS_LENGTH
-            ))
+            Err(MacError::InvalidMacAddressLength(SHORT_MAC_ADDRESS_LENGTH))
         )
     }
 
@@ -71,9 +67,7 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(MacError::InvalidMacAddressLength(
-                LONG_MAC_ADDRESS_LENGTH
-            ))
+            Err(MacError::InvalidMacAddressLength(LONG_MAC_ADDRESS_LENGTH))
         )
     }
 
@@ -132,9 +126,6 @@ mod tests {
 
         let result = Mac::new(INVALID_MAC_ADDRESS);
 
-        assert_eq!(
-            result,
-            Err(MacError::InvalidHexCharacterOnMacAddress('é'))
-        );
+        assert_eq!(result, Err(MacError::InvalidHexCharacterOnMacAddress('é')));
     }
 }

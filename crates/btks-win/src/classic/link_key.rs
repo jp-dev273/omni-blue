@@ -1,5 +1,5 @@
-use std::fmt;
 use crate::classic::error::ClassicDeviceError;
+use std::fmt;
 
 const LINK_KEY_LENGTH: usize = 16;
 
@@ -29,7 +29,12 @@ mod tests {
         const SHORT_LINK_KEY_LENGTH: usize = 15;
         let link_key = [55; SHORT_LINK_KEY_LENGTH];
         let result = LinkKey::new(&link_key);
-        assert_eq!(result, Err(ClassicDeviceError::InvalidLinkKeyLength(SHORT_LINK_KEY_LENGTH)));
+        assert_eq!(
+            result,
+            Err(ClassicDeviceError::InvalidLinkKeyLength(
+                SHORT_LINK_KEY_LENGTH
+            ))
+        );
     }
 
     #[test]
@@ -37,7 +42,12 @@ mod tests {
         const LONG_LINK_KEY_LENGTH: usize = 17;
         let link_key = [55; LONG_LINK_KEY_LENGTH];
         let result = LinkKey::new(&link_key);
-        assert_eq!(result, Err(ClassicDeviceError::InvalidLinkKeyLength(LONG_LINK_KEY_LENGTH)));
+        assert_eq!(
+            result,
+            Err(ClassicDeviceError::InvalidLinkKeyLength(
+                LONG_LINK_KEY_LENGTH
+            ))
+        );
     }
 
     #[test]

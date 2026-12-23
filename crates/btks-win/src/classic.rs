@@ -24,8 +24,8 @@ impl ClassicDevice {
 
 #[cfg(test)]
 mod tests {
-    use crate::common::error::MacError;
     use super::*;
+    use crate::common::error::MacError;
 
     const VALID_MAC_ADDRESS: &str = "b0f00c5ef77c";
     const VALID_LINK_KEY: &[u8] = &[55; 16];
@@ -59,7 +59,12 @@ mod tests {
 
         let result = ClassicDevice::parse(SHORT_MAC_ADDRESS, VALID_LINK_KEY);
 
-        assert_eq!(result, Err(ClassicDeviceError::InvalidMacAddress(MacError::InvalidMacAddressLength(11))));
+        assert_eq!(
+            result,
+            Err(ClassicDeviceError::InvalidMacAddress(
+                MacError::InvalidMacAddressLength(11)
+            ))
+        );
     }
 
     #[test]
@@ -70,7 +75,9 @@ mod tests {
 
         assert_eq!(
             result,
-            Err(ClassicDeviceError::InvalidMacAddress(MacError::InvalidHexCharacterOnMacAddress('n')))
+            Err(ClassicDeviceError::InvalidMacAddress(
+                MacError::InvalidHexCharacterOnMacAddress('n')
+            ))
         );
     }
 }

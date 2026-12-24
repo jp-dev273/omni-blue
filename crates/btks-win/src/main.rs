@@ -1,6 +1,7 @@
 use crate::classic::{ClassicDevice, ClassicDeviceError};
 use crate::common::error::MacError;
 
+mod ble;
 mod classic;
 pub mod common;
 
